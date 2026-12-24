@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>What Emote</title>
+<meta name="claude:search" content="What Emote หน้าเว็บโทนสีม่วงแบบมินิมอลโดย Maika Noi มีปุ่มสำหรับเลือกไฟล์แอดออน .mcaddon หรือ .zip ของ Minecraft.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7fb;--fg:#53406b;--ac:#d9c6ff;--card:#fff;--c0:#ffd6e7;--c1:#d5ecff;--c2:#d8f7df;--c3:#fff0bd;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#211b2e;--fg:#f3eaff;--ac:#6d5599;--card:#2d253f;--c0:#6b3f57;--c1:#3a5273;--c2:#3b604a;--c3:#685a32;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#211b2e;--fg:#f3eaff;--ac:#6d5599;--card:#2d253f;--c0:#6b3f57;--c1:#3a5273;--c2:#3b604a;--c3:#685a32;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Itim,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:36px 0 48px;line-height:1.5}
+h1{font-size:46px;font-weight:400;margin:0}
+p{margin:0;font-size:18px;padding:0 16px;overflow-wrap:anywhere}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+main{width:min(92%,380px);display:flex;flex-direction:column;gap:12px;margin-top:24px}
+h2{font-size:22px;font-weight:400;margin:0}
+button,.pick,input[type=text]{font:19px Itim,sans-serif;color:var(--fg);border:0;border-radius:999px;padding:12px 18px;background:var(--bg)}
+button{cursor:pointer;width:100%;overflow-wrap:anywhere}
+body>label{margin-top:20px;background:var(--ac);font-size:22px;padding:12px 40px;border-radius:999px;cursor:pointer}
+label:focus-within{outline:3px solid var(--fg)}
+.box{display:flex;flex-direction:column;gap:12px}
+.card{border-radius:28px;overflow:hidden;transition:border-radius .25s}
+.card.open{border-radius:22px}
+.card>button{background:none;border-radius:0;padding:14px 18px}
+.card>.box{padding:0 12px 12px;animation:grow .25s ease}
+@keyframes grow{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.em{background:var(--card)}
+.pick{margin:0;display:block;overflow-wrap:anywhere}
+.cap{display:flex;gap:10px;align-items:center;justify-content:center}
+.cap img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.del{background:var(--c0);font-size:22px}
+.more{background:var(--card)}
+</style></head><body>
+<h1>What Emote</h1>
+<p>By Maika Noi</p>
+<label>ใส่แอดออน<input type="file" id="f"></label>
+<p id="msg" role="status"></p>
+<main><h2>หมวดหมู่</h2><div class="box" id="cats"></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+let data=['นั่ง','นอน','ยืน','ตลก'].map(n=>({n,list:[]})),openCat=-1,openEm=-1;
+try{const s=JSON.parse(localStorage.getItem('we'));if(s)data=s}catch(e){}
+const save=()=>{try{localStorage.setItem('we',JSON.stringify(data))}catch(e){document.getElementById('msg').textContent='พื้นที่เต็ม บันทึกไม่ได้'}};
+const add=(par,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;par.appendChild(e);return e};
+const pick=(par,text,accept,fn)=>{const l=add(par,'label','pick',text),i=add(l,'input');i.type='file';if(accept)i.accept=accept;i.onchange=()=>i.files[0]&&fn(i.files[0])};
+function icon(file,em){const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);em.icon=c.toDataURL();URL.revokeObjectURL(url);save();render()};img.src=url}
+async function anim(file,em){const t=await file.text();if(!/\.json$/i.test(file.name)||!t.includes('"animations"'))return alertMsg('ต้องเป็นไฟล์อนิเมชั่น .json');em.anim=t;em.file=file.name;save();render()}
+const alertMsg=t=>document.getElementById('msg').textContent=t;
+function render(){const root=document.getElementById('cats');root.textContent='';
+data.forEach((cat,c)=>{const card=add(root,'div','card'+(c===openCat?' open':''));card.style.background=`var(--c${c%4})`;const h=add(card,'button','',cat.n);h.setAttribute('aria-expanded',c===openCat);h.onclick=()=>{openCat=c===openCat?-1:c;openEm=-1;render()};
+if(c!==openCat)return;
+const box=add(card,'div','box');
+cat.list.forEach((em,i)=>{const item=add(box,'div','card em'+(i===openEm?' open':''));const b=add(item,'button','cap');b.setAttribute('aria-expanded',i===openEm);if(em.icon)add(b,'img').src=em.icon;add(b,'span','',em.name||'ท่าใหม่');b.onclick=()=>{openEm=i===openEm?-1:i;render()};
+if(i!==openEm)return;
+const ed=add(item,'div','box');
+pick(ed,em.icon?'เปลี่ยนรูปไอคอน':'ใส่รูปไอคอน','image/*',f=>icon(f,em));
+const n=add(ed,'input');n.type='text';n.placeholder='กรอกชื่อท่าทาง';n.value=em.name;n.oninput=()=>{em.name=n.value;b.querySelector('span').textContent=n.value||'ท่าใหม่';save()};
+pick(ed,em.file?'อนิเมชั่น: '+em.file:'ใส่อนิเมชั่น (.json)','',f=>anim(f,em));
+const del=add(ed,'button','del','ลบท่านี้');let armed=false;del.onclick=()=>{if(!armed){armed=true;del.textContent='?';del.setAttribute('aria-label','กดอีกครั้งเพื่อลบ');return}cat.list.splice(i,1);openEm=-1;save();render()}});
+add(box,'button','more','+ เพิ่มท่าทาง').onclick=()=>{cat.list.push({name:''});openEm=cat.list.length-1;save();render()}})}
+const strip=t=>t.replace(/^\uFEFF/,'').replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,(m,s)=>s||'');
+async function scan(buf,anims,pngs,depth){const z=await JSZip.loadAsync(buf);
+for(const f of Object.values(z.files)){if(f.dir)continue;const n=f.name.toLowerCase();
+if(/\.(mcpack|zip|mcaddon)$/.test(n)&&depth<2)await scan(await f.async('arraybuffer'),anims,pngs,depth+1);
+else if(n.endsWith('.png'))pngs[n.split('/').pop().slice(0,-4)]=f;
+else if(n.endsWith('.json')){try{const j=JSON.parse(strip(await f.async('string')));for(const[id,a]of Object.entries(j.animations||{}))if(a&&a.bones&&!/clear$/.test(id))anims[id]={a,v:j.format_version}}catch(e){}}}}
+const group=k=>/sit/i.test(k)?'นั่ง':/sleep|lay|lie/i.test(k)?'นอน':/funny/i.test(k)?'ตลก':/stand|arm|hand|pose/i.test(k)?'ยืน':'อื่นๆ';
+async function thumb(f){const url=URL.createObjectURL(new Blob([await f.async('arraybuffer')],{type:'image/png'}));return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);URL.revokeObjectURL(url);res(c.toDataURL())};img.onerror=()=>res('');img.src=url})}
+async function importAddon(file){alertMsg('กำลังอ่านแอดออน…');
+try{const anims={},pngs={};await scan(await file.arrayBuffer(),anims,pngs,0);let count=0;
+for(const[id,{a,v}]of Object.entries(anims)){if(data.some(c=>c.list.some(e=>e.id===id)))continue;
+const key=id.split('.').pop(),g=group(key);let cat=data.find(c=>c.n===g);if(!cat)data.push(cat={n:g,list:[]});
+const png=pngs[key.toLowerCase()]||pngs[key.toLowerCase().replace(/^sit_/,'')];
+cat.list.push({id,name:key.replace(/_/g,' '),file:key+'.json',anim:JSON.stringify({format_version:v||'1.8.0',animations:{[id]:a}}),icon:png?await thumb(png):''});count++}
+openCat=openEm=-1;render();alertMsg(count?'นำเข้าแล้ว '+count+' ท่า':'ไม่พบท่าใหม่ในไฟล์นี้');save()}
+catch(e){alertMsg('อ่านไฟล์นี้ไม่ได้ ลองไฟล์อื่นดูนะ')}}
+render();
+const f=document.getElementById('f'),msg=document.getElementById('msg');
+f.onchange=()=>{const file=f.files[0];if(!file)return;
+if(/\.(mcaddon|zip)$/i.test(file.name))importAddon(file);else msg.textContent='ใส่ได้แค่ไฟล์ .mcaddon หรือ .zip นะ';
+f.value=''};
+</script></body></html>
