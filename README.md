@@ -1,2 +1,0 @@
-# WhatEmote
-WhatEmote
